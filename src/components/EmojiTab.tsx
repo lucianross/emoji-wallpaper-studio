@@ -188,7 +188,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
                   ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="全部设为线条化风格 (双色调线框)"
+              title={t?.styleOutline ?? 'Outline'}
             >
               <Paintbrush size={12} />
               <span>{t?.styleOutline ?? 'Outline'}</span>
@@ -202,7 +202,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
                   ? 'bg-white dark:bg-zinc-700 text-amber-600 dark:text-amber-400 shadow-2xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="全部设为半线条矢量插画 (OpenMoji 矢量彩绘)"
+              title={t?.styleVector ?? 'Half-line'}
             >
               <Palette size={12} />
               <span>{t?.styleVector ?? 'Half-line'}</span>
@@ -216,7 +216,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
                   ? 'bg-white dark:bg-zinc-700 text-emerald-600 dark:text-emerald-400 shadow-2xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="全部设为原生系统原图 (保持真实 3D/全彩表情)"
+              title={t?.styleNative ?? 'Original'}
             >
               <Sparkles size={12} />
               <span>{t?.styleNative ?? 'Original'}</span>
@@ -260,10 +260,10 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
                   }`}
                   title={
                     isNative
-                      ? '当前：原图 (点击切回单色线条化)'
+                      ? (t?.styleNative ?? 'Original')
                       : isVector
-                      ? '当前：半线条矢量 (点击切至原生原图)'
-                      : '当前：单色线条化 (点击切至半线条矢量)'
+                      ? (t?.styleVector ?? 'Half-line')
+                      : (t?.styleOutline ?? 'Outline')
                   }
                 >
                   {isNative ? (
@@ -300,7 +300,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
         {/* Style helper hint */}
         <div className="flex items-center space-x-1.5 mt-2.5 pt-2 border-t border-black/5 dark:border-white/5 text-[11px] text-zinc-500 dark:text-zinc-400">
           <Sparkles size={12} className="text-zinc-400 shrink-0" />
-          <span>点击小按钮循环切换风格：线条化 ➔ 半线条矢量 ➔ 系统原图</span>
+          <span>{(t?.styleOutline ?? 'Outline')} ➔ {(t?.styleVector ?? 'Half-line')} ➔ {(t?.styleNative ?? 'Original')}</span>
         </div>
       </div>
 

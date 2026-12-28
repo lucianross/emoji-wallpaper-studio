@@ -319,6 +319,7 @@ export default function App() {
                       }))
                     }
                     accentColor={accentColor}
+                    t={t}
                   />
                 )}
 
@@ -327,6 +328,7 @@ export default function App() {
                     palette={config.palette}
                     onPaletteChange={(palette) => setConfig({ ...config, palette })}
                     accentColor={accentColor}
+                    lang={lang}
                   />
                 )}
               </div>
