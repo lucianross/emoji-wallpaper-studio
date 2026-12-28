@@ -43,6 +43,7 @@ export interface WallpaperConfig {
   driftAngleDeg?: number;
   driftDirectionMode?: DriftDirectionMode;
   themeMode?: ThemeMode;
+  uiScale?: number;
   darkBrightness?: number;
   targetFps?: number;
   pauseOnMaximized?: boolean;

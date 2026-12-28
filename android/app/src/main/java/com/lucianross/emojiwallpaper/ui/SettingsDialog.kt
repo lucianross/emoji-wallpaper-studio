@@ -42,12 +42,13 @@ fun SettingsDialog(
     onDismiss: () -> Unit
 ) {
     val resolved = ThemeColorResolver.resolve(config, systemIsDark)
+    val i18n = AppI18n.get(config.language)
     val brightnessPct = (config.darkBrightness * 100).roundToInt()
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("壁纸全局设置", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(i18n.settingsTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         },
         text = {
             Column(
@@ -63,9 +64,9 @@ fun SettingsDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("日夜主题模式", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(i18n.themeMode, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = if (resolved.isDarkActive) "当前：黑夜" else "当前：白天",
+                            text = if (resolved.isDarkActive) i18n.nowDark else i18n.nowDay,
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
@@ -77,10 +78,15 @@ fun SettingsDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ThemeMode.entries.forEach { mode ->
+                            val modeLabel = when (mode) {
+                                ThemeMode.DAY -> i18n.themeDay
+                                ThemeMode.NIGHT -> i18n.themeNight
+                                ThemeMode.AUTO -> i18n.themeAuto
+                            }
                             FilterChip(
                                 selected = config.themeMode == mode,
                                 onClick = { onUpdateConfig(config.copy(themeMode = mode)) },
-                                label = { Text(mode.displayName, fontSize = 12.sp) },
+                                label = { Text(modeLabel, fontSize = 12.sp) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -88,9 +94,9 @@ fun SettingsDialog(
 
                     Text(
                         text = when (config.themeMode) {
-                            ThemeMode.DAY -> "强制使用浅色白天配色（100% 亮度）"
-                            ThemeMode.NIGHT -> "强制使用深色夜间配色并应用夜间亮度"
-                            ThemeMode.AUTO -> "自动跟随三星 One UI 系统深色模式实时切换"
+                            ThemeMode.DAY -> i18n.themeDaySub
+                            ThemeMode.NIGHT -> i18n.themeNightSub
+                            ThemeMode.AUTO -> i18n.themeAutoSub
                         },
                         fontSize = 11.sp,
                         color = Color.Gray
@@ -106,7 +112,7 @@ fun SettingsDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("黑夜模式整体亮度", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(i18n.nightBrightness, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = "$brightnessPct%",
                             fontSize = 13.sp,
@@ -120,11 +126,7 @@ fun SettingsDialog(
                         valueRange = 0.20f..1.00f
                     )
                     Text(
-                        text = if (resolved.isDarkActive) {
-                            "夜间压暗已生效：当前壁纸以 $brightnessPct% 亮度渲染"
-                        } else {
-                            "白天状态下自动保持 100% 亮度，进入黑夜模式后按 $brightnessPct% 渲染"
-                        },
+                        text = i18n.nightBrightnessSub,
                         fontSize = 11.sp,
                         color = Color.Gray
                     )
@@ -140,7 +142,7 @@ fun SettingsDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("UI 布局缩放", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(i18n.uiScale, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -156,7 +158,7 @@ fun SettingsDialog(
                                     onClick = { onUpdateConfig(config.copy(uiScale = 1.00f)) },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                                 ) {
-                                    Text("恢复默认", fontSize = 11.sp)
+                                    Text(i18n.resetDefault, fontSize = 11.sp)
                                 }
                             }
                         }
@@ -171,7 +173,7 @@ fun SettingsDialog(
                         steps = 8
                     )
                     Text(
-                        text = "缩小可让控制面板更紧凑，适配系统大字体防拥挤（默认 1.00x）",
+                        text = i18n.uiScaleSub,
                         fontSize = 11.sp,
                         color = Color.Gray
                     )
@@ -181,9 +183,9 @@ fun SettingsDialog(
 
                 // 4. Power-Saving & LTPO Refresh Rate Section
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("省电与性能调节", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(i18n.powerSection, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
-                    Text("桌面动态帧率上限 (适配 LTPO 屏幕降频)", fontSize = 11.sp, color = Color.Gray)
+                    Text(i18n.fpsCapLabel, fontSize = 11.sp, color = Color.Gray)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -209,8 +211,8 @@ fun SettingsDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("低电量自动冻结动画", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("低于阈值或省电模式时转为零功耗静态壁纸", fontSize = 10.sp, color = Color.Gray)
+                            Text(i18n.lowBatteryFreeze, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(i18n.lowBatteryFreezeSub, fontSize = 10.sp, color = Color.Gray)
                         }
                         Switch(
                             checked = config.lowBatteryFreezeEnabled,
@@ -224,7 +226,7 @@ fun SettingsDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("冻结阈值:", fontSize = 11.sp, color = Color.Gray)
+                            Text(i18n.lowBatteryThreshold, fontSize = 11.sp, color = Color.Gray)
                             listOf(15, 20, 30).forEach { threshold ->
                                 FilterChip(
                                     selected = config.lowBatteryThreshold == threshold,
@@ -241,8 +243,8 @@ fun SettingsDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("机身发热自动降频保护", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("中度及以上发热时临时降至 15fps", fontSize = 10.sp, color = Color.Gray)
+                            Text(i18n.thermalThrottle, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(i18n.thermalThrottleSub, fontSize = 10.sp, color = Color.Gray)
                         }
                         Switch(
                             checked = config.thermalThrottleEnabled,
@@ -256,8 +258,8 @@ fun SettingsDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("渲染节能模式 (RGB_565)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("常规平铺采用半带宽离屏整图缓存", fontSize = 10.sp, color = Color.Gray)
+                            Text(i18n.renderPowerSave, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(i18n.renderPowerSaveSub, fontSize = 10.sp, color = Color.Gray)
                         }
                         Switch(
                             checked = config.renderPowerSaveEnabled,
@@ -271,8 +273,8 @@ fun SettingsDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("锁屏时降低帧率 (12fps)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("锁屏界面自动降至 12fps 进一步省电", fontSize = 10.sp, color = Color.Gray)
+                            Text(i18n.lockscreenLowFps, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(i18n.lockscreenLowFpsSub, fontSize = 10.sp, color = Color.Gray)
                         }
                         Switch(
                             checked = config.lockscreenLowFpsEnabled,
@@ -286,8 +288,8 @@ fun SettingsDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("夜间 AMOLED 纯黑背景", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            Text("黑夜模式下将底色替换为 #000000 纯黑省电", fontSize = 10.sp, color = Color.Gray)
+                            Text(i18n.amoledBlack, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(i18n.amoledBlackSub, fontSize = 10.sp, color = Color.Gray)
                         }
                         Switch(
                             checked = config.amoledPureBlackEnabled,
@@ -299,7 +301,6 @@ fun SettingsDialog(
                 HorizontalDivider()
 
                 // 3.5 Language Selector (7 languages) & Built-in Tutorial
-                val i18n = AppI18n.get(config.language)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = i18n.languageLabel,
@@ -370,18 +371,18 @@ fun SettingsDialog(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = if (isWallpaperActive) "桌面壁纸状态：已启用（修改实时同步）" else "桌面壁纸状态：尚未设为系统动态壁纸",
+                            text = if (isWallpaperActive) i18n.statusActive else i18n.statusInactive,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium
                         )
-                        Text("版本：v2.5.1", fontSize = 11.sp, color = Color.Gray)
+                        Text("v2.5.5", fontSize = 11.sp, color = Color.Gray)
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("完成", fontWeight = FontWeight.Bold)
+                Text(i18n.done, fontWeight = FontWeight.Bold)
             }
         }
     )

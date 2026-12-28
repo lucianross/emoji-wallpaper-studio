@@ -15,8 +15,8 @@ android {
         applicationId = "com.lucianross.emojiwallpaper"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "2.5.1"
+        versionCode = 12
+        versionName = "2.5.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

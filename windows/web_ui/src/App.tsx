@@ -170,10 +170,10 @@ export default function App() {
   }
 
   const tabs: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'emoji', label: '元素', icon: <Smile size={15} /> },
-    { id: 'patterns', label: '排版', icon: <Grid size={15} /> },
-    { id: 'colors', label: '配色', icon: <Palette size={15} /> },
-    { id: 'motion', label: '动效', icon: <Activity size={15} /> },
+    { id: 'emoji', label: i18n.tabEmoji, icon: <Smile size={15} /> },
+    { id: 'patterns', label: i18n.tabPatterns, icon: <Grid size={15} /> },
+    { id: 'colors', label: i18n.tabColors, icon: <Palette size={15} /> },
+    { id: 'motion', label: i18n.tabMotion, icon: <Activity size={15} /> },
   ];
 
   // Desktop Horizontal Split-Pane Layout
@@ -201,38 +201,43 @@ export default function App() {
             }
           />
 
-          <div className="absolute top-3 left-3 z-20 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md shadow-md text-xs font-bold text-zinc-900">
-            Emoji 壁纸 2.5.3 · {(config.scale || 1).toFixed(2)}x · {config.targetFps ?? 24}fps
-          </div>
+          <div className="absolute top-3 inset-x-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div className="px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md shadow-md text-xs font-bold text-zinc-900 pointer-events-auto whitespace-nowrap shrink-0">
+              {i18n.appName}
+            </div>
 
-          <div className="absolute top-3 right-3 z-20 flex items-center space-x-2">
-            <button
-              onClick={() => setIsCleanView(!isCleanView)}
-              className="px-3 h-8 rounded-full bg-white/85 backdrop-blur-md shadow-md flex items-center space-x-1.5 text-xs font-semibold text-zinc-800 hover:bg-white cursor-pointer"
-              title="全屏预览"
-            >
-              <Eye size={14} />
-              <span>{isCleanView ? '显示控制栏' : '全屏预览'}</span>
-            </button>
-            <button
-              onClick={handleRandomize}
-              className="px-3 h-8 rounded-full text-white shadow-md flex items-center space-x-1.5 text-xs font-bold cursor-pointer"
-              style={{ backgroundColor: accentColor }}
-            >
-              <Shuffle size={14} />
-              <span>随机灵感</span>
-            </button>
+            <div className="flex items-center gap-2 pointer-events-auto">
+              <button
+                onClick={() => setIsCleanView(!isCleanView)}
+                className="px-3 h-8 rounded-full bg-white/85 backdrop-blur-md shadow-md flex items-center space-x-1.5 text-xs font-semibold text-zinc-800 hover:bg-white cursor-pointer whitespace-nowrap shrink-0"
+                title={isCleanView ? i18n.exitFullscreen : i18n.fullscreen}
+              >
+                <Eye size={14} />
+                <span>{isCleanView ? i18n.exitFullscreen : i18n.fullscreen}</span>
+              </button>
+              <button
+                onClick={handleRandomize}
+                className="px-3 h-8 rounded-full text-white shadow-md flex items-center space-x-1.5 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+                style={{ backgroundColor: accentColor }}
+              >
+                <Shuffle size={14} />
+                <span>{i18n.randomize}</span>
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Right Pane: Compact Desktop Control Sidebar */}
         {!isCleanView && (
-          <aside className="w-[380px] lg:w-[420px] h-full flex flex-col bg-white dark:bg-zinc-900 border-l border-black/10 dark:border-white/10 shadow-xl">
+          <aside
+            className="w-[380px] lg:w-[420px] h-full flex flex-col overflow-x-hidden bg-white dark:bg-zinc-900 border-l border-black/10 dark:border-white/10 shadow-xl"
+            style={{ zoom: config.uiScale ?? 1.0 } as React.CSSProperties}
+          >
             {/* Sidebar Header */}
-            <div className="px-4 py-3 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
-              <div>
-                <h1 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">桌面壁纸工作台</h1>
-                <p className="text-[11px] text-zinc-500">拖动预览可平移 · 滚轮缩放 · 关闭窗口自动最小化至托盘</p>
+            <div className="px-4 py-3 border-b border-black/5 dark:border-white/10 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h1 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">{i18n.workbenchTitle}</h1>
+                <p className="text-[11px] text-zinc-500 truncate">{i18n.workbenchSubtitle}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 <label className="flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer">
@@ -290,12 +295,13 @@ export default function App() {
             </div>
 
             {/* Scrollable Tab Body */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
               {activeTab === 'emoji' && (
                 <EmojiTab
                   emojis={config.emojis}
                   onChange={(newEmojis) => updateAndSync((prev) => ({ ...prev, emojis: newEmojis }))}
                   accentColor={accentColor}
+                  t={i18n}
                 />
               )}
               {activeTab === 'patterns' && (
@@ -312,6 +318,7 @@ export default function App() {
                     }))
                   }
                   accentColor={accentColor}
+                  t={i18n}
                 />
               )}
               {activeTab === 'colors' && (
@@ -319,6 +326,7 @@ export default function App() {
                   palette={config.palette}
                   onPaletteChange={(palette) => updateAndSync((prev) => ({ ...prev, palette }))}
                   accentColor={accentColor}
+                  lang={lang}
                 />
               )}
               {activeTab === 'motion' && (
@@ -326,6 +334,7 @@ export default function App() {
                   config={config}
                   onUpdateConfig={(next) => updateAndSync(next)}
                   accentColor={accentColor}
+                  lang={lang}
                 />
               )}
             </div>
@@ -337,6 +346,7 @@ export default function App() {
           onClose={() => setIsSettingsOpen(false)}
           config={config}
           systemDark={systemDark}
+          lang={lang}
           onUpdateConfig={(next) => updateAndSync(next)}
         />
 

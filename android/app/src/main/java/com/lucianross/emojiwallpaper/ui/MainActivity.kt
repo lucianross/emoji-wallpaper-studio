@@ -92,6 +92,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.lucianross.emojiwallpaper.data.Presets
 import com.lucianross.emojiwallpaper.data.WallpaperConfigStore
+import com.lucianross.emojiwallpaper.i18n.AppI18n
 import com.lucianross.emojiwallpaper.model.DriftDirectionMode
 import com.lucianross.emojiwallpaper.model.EmojiItem
 import com.lucianross.emojiwallpaper.model.EmojiStyle
@@ -290,7 +291,7 @@ private fun EmojiWallpaperEditorScreen(
                 ) {
                     Icon(Icons.Rounded.Visibility, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("点击显示控制面板", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(AppI18n.get(config.language).tapToShow, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -316,7 +317,7 @@ private fun EmojiWallpaperEditorScreen(
                     shadowElevation = 4.dp
                 ) {
                     Text(
-                        text = "Emoji 壁纸 2.5 · ${String.format("%.2fx", config.scale)}",
+                        text = "Emoji Wallpaper Studio",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         maxLines = 1,
@@ -395,7 +396,7 @@ private fun EmojiWallpaperEditorScreen(
                         ) {
                             Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("随机灵感", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                            Text(AppI18n.get(config.language).randomize, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         }
                         Button(
                             onClick = onApplyLiveWallpaper,
@@ -410,7 +411,7 @@ private fun EmojiWallpaperEditorScreen(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = if (isWallpaperActive) "已设为壁纸（实时同步）" else "设为壁纸",
+                                text = if (isWallpaperActive) AppI18n.get(config.language).wallpaperActive else AppI18n.get(config.language).setWallpaper,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 maxLines = 1,
@@ -431,6 +432,7 @@ private fun EmojiWallpaperEditorScreen(
                             when (activeTab) {
                                 EditorTab.EMOJI -> EmojiTabContent(
                                     emojis = config.emojis,
+                                    language = config.language,
                                     onEmojisChange = { onUpdateConfig(config.copy(emojis = it)) }
                                 )
                                 EditorTab.PATTERNS -> PatternsTabContent(
@@ -449,30 +451,31 @@ private fun EmojiWallpaperEditorScreen(
                         }
                     }
 
+                    val tabI18n = AppI18n.get(config.language)
                     NavigationBar(containerColor = Color.Transparent) {
                         NavigationBarItem(
                             selected = activeTab == EditorTab.EMOJI,
                             onClick = { activeTab = EditorTab.EMOJI; isSheetExpanded = true },
                             icon = { Icon(Icons.Rounded.EmojiEmotions, contentDescription = null) },
-                            label = { Text(EditorTab.EMOJI.title) }
+                            label = { Text(tabI18n.tabEmoji, maxLines = 1) }
                         )
                         NavigationBarItem(
                             selected = activeTab == EditorTab.PATTERNS,
                             onClick = { activeTab = EditorTab.PATTERNS; isSheetExpanded = true },
                             icon = { Icon(Icons.Rounded.GridView, contentDescription = null) },
-                            label = { Text(EditorTab.PATTERNS.title) }
+                            label = { Text(tabI18n.tabPatterns, maxLines = 1) }
                         )
                         NavigationBarItem(
                             selected = activeTab == EditorTab.COLORS,
                             onClick = { activeTab = EditorTab.COLORS; isSheetExpanded = true },
                             icon = { Icon(Icons.Rounded.Palette, contentDescription = null) },
-                            label = { Text(EditorTab.COLORS.title) }
+                            label = { Text(tabI18n.tabColors, maxLines = 1) }
                         )
                         NavigationBarItem(
                             selected = activeTab == EditorTab.MOTION,
                             onClick = { activeTab = EditorTab.MOTION; isSheetExpanded = true },
                             icon = { Icon(Icons.Rounded.Animation, contentDescription = null) },
-                            label = { Text(EditorTab.MOTION.title) }
+                            label = { Text(tabI18n.tabMotion, maxLines = 1) }
                         )
                     }
                 }
@@ -495,8 +498,15 @@ private fun EmojiWallpaperEditorScreen(
 @Composable
 private fun EmojiTabContent(
     emojis: List<EmojiItem>,
+    language: String,
     onEmojisChange: (List<EmojiItem>) -> Unit
 ) {
+    val i18n = AppI18n.get(language)
+    fun styleLabel(s: EmojiStyle): String = when (s) {
+        EmojiStyle.OUTLINE -> i18n.styleOutline
+        EmojiStyle.VECTOR -> i18n.styleVector
+        EmojiStyle.NATIVE -> i18n.styleNative
+    }
     var customInput by remember { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -505,7 +515,7 @@ private fun EmojiTabContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("已选 (${emojis.size}/$MAX_ELEMENTS) · 点击标签切换风格", fontSize = 11.sp, color = Color.Gray)
+            Text("${i18n.selectedPrefix} (${emojis.size}/$MAX_ELEMENTS)", fontSize = 11.sp, color = Color.Gray)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val allSameStyle = emojis.map { it.style }.distinct().singleOrNull()
@@ -515,7 +525,7 @@ private fun EmojiTabContent(
                     onClick = {
                         onEmojisChange(emojis.map { it.copy(style = style) })
                     },
-                    label = { Text("全选${style.displayName}", fontSize = 11.sp) }
+                    label = { Text(styleLabel(style), fontSize = 11.sp) }
                 )
             }
         }
@@ -542,7 +552,7 @@ private fun EmojiTabContent(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(item.char, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(item.style.displayName, fontSize = 10.sp, color = MaterialTheme.colorScheme.primary)
+                        Text(styleLabel(item.style), fontSize = 10.sp, color = MaterialTheme.colorScheme.primary)
                         if (emojis.size > 1) {
                             Icon(
                                 Icons.Rounded.Close,
@@ -569,7 +579,7 @@ private fun EmojiTabContent(
             OutlinedTextField(
                 value = customInput,
                 onValueChange = { customInput = it },
-                placeholder = { Text("输入中文词组 / 英文 / Emoji", fontSize = 12.sp) },
+                placeholder = { Text(i18n.inputHint, fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
@@ -631,14 +641,14 @@ private fun PatternsTabContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("排版样式 (9 种无限画布)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+            Text(AppI18n.get(config.language).tabPatterns, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
             FilterChip(
                 selected = false,
                 onClick = {
                     onUpdateConfig(config.copy(viewportOffset = ViewportOffset(0f, 0f), scale = 1.0f))
                 },
                 leadingIcon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(14.dp)) },
-                label = { Text("重置居中", fontSize = 11.sp) }
+                label = { Text(AppI18n.get(config.language).resetCenter, fontSize = 11.sp) }
             )
         }
 
@@ -652,14 +662,14 @@ private fun PatternsTabContent(
             }
         }
 
-        Text("当前缩放: ${String.format("%.2fx", config.scale)} (支持直接在画布双指捏合)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+        Text("${AppI18n.get(config.language).currentPalette}: ${String.format("%.2fx", config.scale)}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
         Slider(
             value = config.scale,
             onValueChange = { onUpdateConfig(config.copy(scale = it.coerceIn(0.2f, 5.0f))) },
             valueRange = 0.2f..3.0f
         )
 
-        Text("推荐组合", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+        Text("Presets", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -699,7 +709,7 @@ private fun ColorsTabContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("当前配色: ${config.palette.name}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text("${AppI18n.get(config.language).currentPalette}: ${config.palette.name}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             FilterChip(
                 selected = false,
                 onClick = {
@@ -713,7 +723,7 @@ private fun ColorsTabContent(
                     )
                 },
                 leadingIcon = { Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("反转前景/背景") }
+                label = { Text(AppI18n.get(config.language).swapColors) }
             )
         }
 
@@ -753,6 +763,7 @@ private fun ColorsTabContent(
 
         CustomColorPickerCard(
             palette = config.palette,
+            language = config.language,
             onPaletteChange = { updatedPalette ->
                 onUpdateConfig(config.copy(palette = updatedPalette))
             }
@@ -768,15 +779,16 @@ private fun MotionTabContent(
     onUpdateConfig: (WallpaperConfig) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val mI18n = AppI18n.get(config.language)
         val speedPct = (config.driftSpeed * 100).roundToInt()
         val speedLabel = when {
-            speedPct <= 1 -> "已暂停"
-            speedPct <= 35 -> "慢速微漂移"
-            speedPct <= 70 -> "中速巡航"
-            else -> "快速流动"
+            speedPct <= 1 -> mI18n.speedPaused
+            speedPct <= 35 -> mI18n.speedSlow
+            speedPct <= 70 -> mI18n.speedMedium
+            else -> mI18n.speedFast
         }
 
-        Text("无级漂移速度: $speedPct% ($speedLabel)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text("${mI18n.driftSpeed}: $speedPct% ($speedLabel)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         Slider(
             value = config.driftSpeed,
             onValueChange = { onUpdateConfig(config.copy(driftSpeed = it)) },
@@ -784,7 +796,7 @@ private fun MotionTabContent(
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("暂停" to 0f, "慢速" to 0.25f, "中速" to 0.55f, "快速" to 0.90f).forEach { (label, spd) ->
+            listOf(mI18n.speedPaused to 0f, mI18n.speedSlow to 0.25f, mI18n.speedMedium to 0.55f, mI18n.speedFast to 0.90f).forEach { (label, spd) ->
                 FilterChip(
                     selected = abs(config.driftSpeed - spd) < 0.04f,
                     onClick = { onUpdateConfig(config.copy(driftSpeed = spd)) },
@@ -793,27 +805,28 @@ private fun MotionTabContent(
             }
         }
 
-        Text("漂移模式", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+        Text(AppI18n.get(config.language).driftMode, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DriftDirectionMode.entries.forEach { mode ->
+                val modeLabel = if (mode == DriftDirectionMode.FIXED_ANGLE) mI18n.modeFixed else mI18n.modeBreathing
                 FilterChip(
                     selected = config.driftDirectionMode == mode,
                     onClick = { onUpdateConfig(config.copy(driftDirectionMode = mode)) },
-                    label = { Text(mode.displayName) }
+                    label = { Text(modeLabel) }
                 )
             }
         }
 
         if (config.driftDirectionMode == DriftDirectionMode.FIXED_ANGLE) {
             val deg = config.driftAngleDeg.roundToInt()
-            Text("漂移方向角: ${deg}° (0°→右 · 90°↓下 · 180°←左 · 270°↑上)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
+            Text("${deg}°", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.Gray)
             Slider(
                 value = config.driftAngleDeg,
                 onValueChange = { onUpdateConfig(config.copy(driftAngleDeg = it)) },
                 valueRange = 0f..360f
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("↑ 上" to 270f, "↓ 下" to 90f, "← 左" to 180f, "→ 右" to 0f, "↗ 右上" to 315f, "↘ 右下" to 45f).forEach { (label, angle) ->
+                listOf("↑" to 270f, "↓" to 90f, "←" to 180f, "→" to 0f, "↗" to 315f, "↘" to 45f).forEach { (label, angle) ->
                     FilterChip(
                         selected = abs(config.driftAngleDeg - angle) < 5f,
                         onClick = { onUpdateConfig(config.copy(driftAngleDeg = angle)) },
@@ -829,8 +842,8 @@ private fun MotionTabContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Text("桌面翻页视差", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text("左右滑动桌面时叠加轻量视差偏移", fontSize = 11.sp, color = Color.Gray)
+                Text(AppI18n.get(config.language).parallaxTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(AppI18n.get(config.language).parallaxSub, fontSize = 11.sp, color = Color.Gray)
             }
             Switch(
                 checked = config.parallaxEnabled,

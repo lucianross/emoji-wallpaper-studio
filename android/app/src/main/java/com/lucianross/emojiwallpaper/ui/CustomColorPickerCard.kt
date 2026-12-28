@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lucianross.emojiwallpaper.model.ColorPalette
+import com.lucianross.emojiwallpaper.i18n.AppI18n
 import com.lucianross.emojiwallpaper.render.ThemeColorResolver
 
 private enum class ColorTarget {
@@ -52,8 +53,10 @@ private enum class ColorTarget {
 @Composable
 fun CustomColorPickerCard(
     palette: ColorPalette,
+    language: String = "",
     onPaletteChange: (ColorPalette) -> Unit
 ) {
+    val i18n = AppI18n.get(language)
     var target by remember { mutableStateOf(ColorTarget.BACKGROUND) }
     val activeHex = if (target == ColorTarget.BACKGROUND) palette.bg else palette.outline
 
@@ -104,9 +107,9 @@ fun CustomColorPickerCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("自定义调色板", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(i18n.customPalette, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    text = "对比度 ${String.format("%.2f", contrast)}:1",
+                    text = "${i18n.contrastLabel} ${String.format("%.2f", contrast)}:1",
                     fontSize = 11.sp,
                     color = if (contrast >= 3.0) Color(0xFF2E7D32) else Color(0xFFD84315),
                     fontWeight = FontWeight.SemiBold
@@ -127,7 +130,7 @@ fun CustomColorPickerCard(
                                 .border(1.dp, Color.Gray, CircleShape)
                         )
                     },
-                    label = { Text("背景色", fontSize = 12.sp) }
+                    label = { Text(i18n.bgLabel, fontSize = 12.sp) }
                 )
                 FilterChip(
                     selected = target == ColorTarget.OUTLINE,
@@ -141,7 +144,7 @@ fun CustomColorPickerCard(
                                 .border(1.dp, Color.Gray, CircleShape)
                         )
                     },
-                    label = { Text("线条/图标色", fontSize = 12.sp) }
+                    label = { Text(i18n.outlineLabel, fontSize = 12.sp) }
                 )
             }
 
@@ -255,7 +258,7 @@ fun CustomColorPickerCard(
                             onPaletteChange(updated)
                         }
                     },
-                    label = { Text("HEX 色值", fontSize = 11.sp) },
+                    label = { Text(i18n.hexLabel, fontSize = 11.sp) },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -268,7 +271,7 @@ fun CustomColorPickerCard(
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = if (ThemeColorResolver.isDarkColorHex(activeHex)) "深色极性" else "浅色极性",
+                        text = if (ThemeColorResolver.isDarkColorHex(activeHex)) i18n.darkPolarity else i18n.lightPolarity,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )

@@ -20,7 +20,7 @@ public class SettingsForm : Form
 
     public SettingsForm(Icon? appIcon)
     {
-        Text = "Emoji 动态壁纸 2.5.6 - 桌面工作台";
+        Text = "Emoji Wallpaper Studio";
         Size = new Size(1060, 720);
         MinimumSize = new Size(840, 560);
         StartPosition = FormStartPosition.CenterScreen;

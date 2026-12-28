@@ -77,7 +77,7 @@ public class TrayAppContext : ApplicationContext
         _trayIcon = new NotifyIcon
         {
             Icon = _appIcon,
-            Text = "Emoji 动态壁纸 2.5.6 (原生低功耗)",
+            Text = "Emoji Wallpaper Studio",
             ContextMenuStrip = menu,
             Visible = true
         };

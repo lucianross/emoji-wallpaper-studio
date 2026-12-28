@@ -71,7 +71,7 @@ export const AppsPortalModal: React.FC<AppsPortalModalProps> = ({
                 </div>
               </div>
               <a
-                href={`${RELEASE_BASE}/EmojiWallpaper-Android-v2.5.1.apk`}
+                href={`${RELEASE_BASE}/EmojiWallpaper-Android-v2.5.5.apk`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0"
