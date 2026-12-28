@@ -1,8 +1,42 @@
+﻿# Dependencies & Builds
 node_modules/
 build/
 dist/
 coverage/
 .DS_Store
 *.log
+
+# Environment & Secrets
 .env*
 !.env.example
+*.jks
+*.keystore
+keystore.properties
+SIGNING_INFO.md
+local.properties
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/build/
+android/app/build/
+android/captures/
+*.iml
+*.apk
+*.aab
+
+# Windows
+windows/**/bin/
+windows/**/obj/
+windows/**/node_modules/
+windows/**/dist/
+windows/EmojiWallpaperWin/wwwroot/
+config.json
+*.pdb
+*.exe
+*.dll
+*.user
+*.suo
+startup_diag.txt
+occlusion.log

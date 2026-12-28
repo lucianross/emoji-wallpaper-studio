@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Emoji Wallpaper</string>
+    <string name="wallpaper_label">Emoji 动态壁纸</string>
+    <string name="wallpaper_description">可自定义表情、排版、配色与自动慢速漂移的原生动态壁纸</string>
+</resources>

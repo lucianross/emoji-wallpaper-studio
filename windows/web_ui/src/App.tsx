@@ -1,0 +1,311 @@
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { WallpaperConfig, PatternType, ActiveTab, EmojiStyle } from './types';
+import { COLOR_PALETTES, EMOJI_CATEGORIES } from './constants/presets';
+import { WallpaperCanvas } from './components/WallpaperCanvas';
+import { EmojiTab } from './components/EmojiTab';
+import { PatternsTab } from './components/PatternsTab';
+import { ColorsTab } from './components/ColorsTab';
+import { MotionTab } from './components/MotionTab';
+import { SettingsModal } from './components/SettingsModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Activity, Eye, Grid, Palette, Settings, Shuffle, Smile } from 'lucide-react';
+import { resolveThemeRender } from './services/themeResolver';
+
+declare global {
+  interface Window {
+    chrome?: {
+      webview?: {
+        postMessage: (msg: unknown) => void;
+        addEventListener: (type: string, listener: (e: { data: unknown }) => void) => void;
+        removeEventListener: (type: string, listener: (e: { data: unknown }) => void) => void;
+      };
+    };
+  }
+}
+
+const ALL_EMOJIS = EMOJI_CATEGORIES.flatMap((c) => c.emojis);
+const PATTERNS: PatternType[] = [
+  'mosaic',
+  'lotus',
+  'bloom',
+  'stacks',
+  'prism',
+  'scatter',
+  'constellation',
+  'convex',
+  'concave',
+];
+
+const DEFAULT_CONFIG: WallpaperConfig = {
+  emojis: [
+    { id: '1', char: '🦊', style: 'outline' },
+    { id: '2', char: '🌿', style: 'outline' },
+    { id: '3', char: '☕', style: 'outline' },
+    { id: '4', char: '✨', style: 'outline' },
+  ],
+  pattern: 'mosaic',
+  density: 1.0,
+  palette: COLOR_PALETTES[0],
+  viewportOffset: { x: 0, y: 0 },
+  scale: 1.0,
+  driftSpeed: 0.25,
+  driftAngleDeg: 45,
+  driftDirectionMode: 'fixed_angle',
+  themeMode: 'auto',
+  darkBrightness: 0.75,
+  targetFps: 24,
+  pauseOnMaximized: true,
+  offscreenCacheEnabled: true,
+  batterySaveEnabled: true,
+  batteryThreshold: 20,
+};
+
+export default function App() {
+  const params = new URLSearchParams(window.location.search);
+  const isWallpaperMode = params.get('mode') === 'wallpaper';
+
+  const [config, setConfig] = useState<WallpaperConfig>(DEFAULT_CONFIG);
+  const [systemDark, setSystemDark] = useState<boolean>(
+    () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
+  );
+  const [isVisible, setIsVisible] = useState<boolean>(true);
+  const [batterySaveActive, setBatterySaveActive] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('emoji');
+  const [isCleanView, setIsCleanView] = useState<boolean>(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const hasHydratedRef = useRef<boolean>(!window.chrome?.webview);
+
+  const updateAndSync = useCallback((updater: WallpaperConfig | ((prev: WallpaperConfig) => WallpaperConfig)) => {
+    setConfig((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (!isWallpaperMode && hasHydratedRef.current) {
+        window.chrome?.webview?.postMessage({ type: 'config', config: next });
+      }
+      return next;
+    });
+  }, [isWallpaperMode]);
+
+  const handleRandomize = useCallback(() => {
+    const count = 2 + Math.floor(Math.random() * 3);
+    const styles: EmojiStyle[] = ['outline', 'vector', 'native'];
+    const shuffled = [...ALL_EMOJIS].sort(() => 0.5 - Math.random());
+    const randomEmojis = shuffled.slice(0, count).map((char, idx) => ({
+      id: `${char}-${idx}-${Date.now()}`,
+      char,
+      style: styles[Math.floor(Math.random() * styles.length)],
+    }));
+    const randomPattern = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
+    const randomPalette = COLOR_PALETTES[Math.floor(Math.random() * COLOR_PALETTES.length)];
+    const randomScale = Math.round((0.8 + Math.random() * 0.7) * 20) / 20;
+
+    updateAndSync((prev) => ({
+      ...prev,
+      emojis: randomEmojis,
+      pattern: randomPattern,
+      palette: randomPalette,
+      density: randomScale,
+      scale: randomScale,
+      viewportOffset: { x: 0, y: 0 },
+    }));
+  }, [updateAndSync]);
+
+  useEffect(() => {
+    const wv = window.chrome?.webview;
+    if (!wv) return;
+    const handler = (event: { data: unknown }) => {
+      const msg = event.data as {
+        type?: string;
+        config?: WallpaperConfig;
+        systemDark?: boolean;
+        visible?: boolean;
+        batterySaveActive?: boolean;
+        command?: string;
+      };
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'state') {
+        if (msg.config) {
+          hasHydratedRef.current = true;
+          setConfig((prev) => ({ ...prev, ...msg.config }));
+        }
+        if (typeof msg.systemDark === 'boolean') setSystemDark(msg.systemDark);
+        if (typeof msg.batterySaveActive === 'boolean') setBatterySaveActive(msg.batterySaveActive);
+      } else if (msg.type === 'visibility' && typeof msg.visible === 'boolean') {
+        setIsVisible(msg.visible);
+      } else if (msg.type === 'command' && msg.command === 'randomize') {
+        handleRandomize();
+      }
+    };
+    wv.addEventListener('message', handler);
+    // Notify C# host that React listener is mounted and ready to receive authoritative config.json
+    wv.postMessage({ type: 'ready' });
+    return () => wv.removeEventListener('message', handler);
+  }, [handleRandomize]);
+
+  const resolvedTheme = resolveThemeRender(config, systemDark);
+  const accentColor = resolvedTheme.palette.outline;
+
+  if (isWallpaperMode) {
+    return (
+      <div className="fixed inset-0 w-full h-full overflow-hidden select-none">
+        <WallpaperCanvas
+          config={config}
+          systemDark={systemDark}
+          isVisible={isVisible}
+          isWallpaperHost={true}
+          batterySaveActive={batterySaveActive}
+          interactive={false}
+        />
+      </div>
+    );
+  }
+
+  const tabs: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'emoji', label: '元素', icon: <Smile size={15} /> },
+    { id: 'patterns', label: '排版', icon: <Grid size={15} /> },
+    { id: 'colors', label: '配色', icon: <Palette size={15} /> },
+    { id: 'motion', label: '动效', icon: <Activity size={15} /> },
+  ];
+
+  // Desktop Horizontal Split-Pane Layout
+  return (
+    <ErrorBoundary>
+      <div className="fixed inset-0 w-full h-full flex overflow-hidden select-none font-sans bg-zinc-100 dark:bg-zinc-950">
+        {/* Left Pane: Wide Interactive Preview Canvas */}
+        <div
+          className="relative flex-1 h-full overflow-hidden"
+          style={{ backgroundColor: resolvedTheme.palette.bg }}
+        >
+          <WallpaperCanvas
+            config={config}
+            systemDark={systemDark}
+            isVisible={true}
+            onClick={() => {
+              if (isCleanView) setIsCleanView(false);
+            }}
+            onViewportChange={(offset, scale) =>
+              updateAndSync((prev) => ({
+                ...prev,
+                viewportOffset: offset,
+                scale: typeof scale === 'number' ? scale : prev.scale,
+              }))
+            }
+          />
+
+          <div className="absolute top-3 left-3 z-20 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md shadow-md text-xs font-bold text-zinc-900">
+            Emoji 壁纸 2.5.3 · {(config.scale || 1).toFixed(2)}x · {config.targetFps ?? 24}fps
+          </div>
+
+          <div className="absolute top-3 right-3 z-20 flex items-center space-x-2">
+            <button
+              onClick={() => setIsCleanView(!isCleanView)}
+              className="px-3 h-8 rounded-full bg-white/85 backdrop-blur-md shadow-md flex items-center space-x-1.5 text-xs font-semibold text-zinc-800 hover:bg-white cursor-pointer"
+              title="全屏预览"
+            >
+              <Eye size={14} />
+              <span>{isCleanView ? '显示控制栏' : '全屏预览'}</span>
+            </button>
+            <button
+              onClick={handleRandomize}
+              className="px-3 h-8 rounded-full text-white shadow-md flex items-center space-x-1.5 text-xs font-bold cursor-pointer"
+              style={{ backgroundColor: accentColor }}
+            >
+              <Shuffle size={14} />
+              <span>随机灵感</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right Pane: Compact Desktop Control Sidebar */}
+        {!isCleanView && (
+          <aside className="w-[380px] lg:w-[420px] h-full flex flex-col bg-white dark:bg-zinc-900 border-l border-black/10 dark:border-white/10 shadow-xl">
+            {/* Sidebar Header */}
+            <div className="px-4 py-3 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+              <div>
+                <h1 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">桌面壁纸工作台</h1>
+                <p className="text-[11px] text-zinc-500">拖动预览可平移 · 滚轮缩放 · 关闭窗口自动最小化至托盘</p>
+              </div>
+              <button
+                onClick={() => setIsSettingsOpen(true)}
+                className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 cursor-pointer"
+                title="日夜模式与亮度设置"
+              >
+                <Settings size={16} />
+              </button>
+            </div>
+
+            {/* Top Segmented Tabs */}
+            <div className="grid grid-cols-4 gap-1 p-2 bg-zinc-100/70 dark:bg-zinc-800/50 border-b border-black/5 dark:border-white/10">
+              {tabs.map((t) => {
+                const active = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setActiveTab(t.id)}
+                    className={`flex items-center justify-center space-x-1.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-white dark:bg-zinc-900 shadow-xs text-zinc-900 dark:text-white'
+                        : 'text-zinc-500 hover:text-zinc-800'
+                    }`}
+                    style={active ? { color: accentColor } : undefined}
+                  >
+                    {t.icon}
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Scrollable Tab Body */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {activeTab === 'emoji' && (
+                <EmojiTab
+                  emojis={config.emojis}
+                  onChange={(newEmojis) => updateAndSync((prev) => ({ ...prev, emojis: newEmojis }))}
+                  accentColor={accentColor}
+                />
+              )}
+              {activeTab === 'patterns' && (
+                <PatternsTab
+                  pattern={config.pattern}
+                  scale={config.scale || 1.0}
+                  viewportOffset={config.viewportOffset}
+                  onPatternChange={(pattern) => updateAndSync((prev) => ({ ...prev, pattern }))}
+                  onResetViewport={() =>
+                    updateAndSync((prev) => ({
+                      ...prev,
+                      viewportOffset: { x: 0, y: 0 },
+                      scale: 1.0,
+                    }))
+                  }
+                  accentColor={accentColor}
+                />
+              )}
+              {activeTab === 'colors' && (
+                <ColorsTab
+                  palette={config.palette}
+                  onPaletteChange={(palette) => updateAndSync((prev) => ({ ...prev, palette }))}
+                  accentColor={accentColor}
+                />
+              )}
+              {activeTab === 'motion' && (
+                <MotionTab
+                  config={config}
+                  onUpdateConfig={(next) => updateAndSync(next)}
+                  accentColor={accentColor}
+                />
+              )}
+            </div>
+          </aside>
+        )}
+
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          config={config}
+          systemDark={systemDark}
+          onUpdateConfig={(next) => updateAndSync(next)}
+        />
+      </div>
+    </ErrorBoundary>
+  );
+}
