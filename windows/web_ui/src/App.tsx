@@ -8,8 +8,9 @@ import { ColorsTab } from './components/ColorsTab';
 import { MotionTab } from './components/MotionTab';
 import { SettingsModal } from './components/SettingsModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Activity, Eye, Grid, Palette, Settings, Shuffle, Smile } from 'lucide-react';
+import { Activity, Eye, Globe, Grid, HelpCircle, Palette, Settings, Shuffle, Smile, X } from 'lucide-react';
 import { resolveThemeRender } from './services/themeResolver';
+import { detectInitialLang, getStrings, LANG_OPTIONS, LangCode, saveLang } from './i18n';
 
 declare global {
   interface Window {
@@ -36,16 +37,18 @@ const PATTERNS: PatternType[] = [
   'concave',
 ];
 
+const DEFAULT_MINT_PALETTE = COLOR_PALETTES.find((p) => p.id === 'mint-fresh') || COLOR_PALETTES[0];
+
 const DEFAULT_CONFIG: WallpaperConfig = {
   emojis: [
-    { id: '1', char: '🦊', style: 'outline' },
-    { id: '2', char: '🌿', style: 'outline' },
-    { id: '3', char: '☕', style: 'outline' },
-    { id: '4', char: '✨', style: 'outline' },
+    { id: '1', char: '🎈', style: 'vector' },
+    { id: '2', char: '🧁', style: 'vector' },
+    { id: '3', char: '🌲', style: 'vector' },
+    { id: '4', char: '🍦', style: 'vector' },
   ],
   pattern: 'mosaic',
   density: 1.0,
-  palette: COLOR_PALETTES[0],
+  palette: DEFAULT_MINT_PALETTE,
   viewportOffset: { x: 0, y: 0 },
   scale: 1.0,
   driftSpeed: 0.25,
@@ -73,6 +76,13 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('emoji');
   const [isCleanView, setIsCleanView] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
+  const [lang, setLang] = useState<LangCode>(() => detectInitialLang());
+  const i18n = getStrings(lang);
+  const handleLangChange = useCallback((next: LangCode) => {
+    setLang(next);
+    saveLang(next);
+  }, []);
   const hasHydratedRef = useRef<boolean>(!window.chrome?.webview);
 
   const updateAndSync = useCallback((updater: WallpaperConfig | ((prev: WallpaperConfig) => WallpaperConfig)) => {
@@ -224,13 +234,37 @@ export default function App() {
                 <h1 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">桌面壁纸工作台</h1>
                 <p className="text-[11px] text-zinc-500">拖动预览可平移 · 滚轮缩放 · 关闭窗口自动最小化至托盘</p>
               </div>
-              <button
-                onClick={() => setIsSettingsOpen(true)}
-                className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 cursor-pointer"
-                title="日夜模式与亮度设置"
-              >
-                <Settings size={16} />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <label className="flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer">
+                  <Globe size={12} />
+                  <select
+                    aria-label={i18n.language}
+                    value={lang}
+                    onChange={(e) => handleLangChange(e.target.value as LangCode)}
+                    className="bg-transparent outline-none text-[11px] font-semibold cursor-pointer"
+                  >
+                    {LANG_OPTIONS.map((opt) => (
+                      <option key={opt.code} value={opt.code} className="text-zinc-900 bg-white">
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  onClick={() => setIsHelpOpen(true)}
+                  className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 cursor-pointer"
+                  title={i18n.help}
+                >
+                  <HelpCircle size={16} />
+                </button>
+                <button
+                  onClick={() => setIsSettingsOpen(true)}
+                  className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 cursor-pointer"
+                  title={i18n.settings}
+                >
+                  <Settings size={16} />
+                </button>
+              </div>
             </div>
 
             {/* Top Segmented Tabs */}
@@ -305,6 +339,35 @@ export default function App() {
           systemDark={systemDark}
           onUpdateConfig={(next) => updateAndSync(next)}
         />
+
+        {isHelpOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+            <div className="w-full max-w-md max-h-[84vh] overflow-y-auto rounded-3xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 p-5 shadow-2xl border border-black/10 dark:border-white/10 space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold">{i18n.tutorialWinTitle}</h3>
+                <button
+                  onClick={() => setIsHelpOpen(false)}
+                  className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <ul className="list-disc pl-4 space-y-1.5 text-zinc-700 dark:text-zinc-300">
+                {i18n.tutorialWinItems.map((line, idx) => (
+                  <li key={idx}>{line}</li>
+                ))}
+              </ul>
+              <div className="border-t border-black/5 dark:border-white/10 pt-2.5">
+                <div className="font-bold mb-1">{i18n.tutorialWebTitle}</div>
+                <ul className="list-disc pl-4 space-y-1 text-zinc-600 dark:text-zinc-400">
+                  {i18n.tutorialWebItems.map((line, idx) => (
+                    <li key={idx}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </ErrorBoundary>
   );

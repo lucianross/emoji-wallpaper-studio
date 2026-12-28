@@ -64,19 +64,19 @@ data class ColorPalette(
 @Serializable
 data class WallpaperConfig(
     val emojis: List<EmojiItem> = listOf(
-        EmojiItem("1", "🦊", EmojiStyle.OUTLINE),
-        EmojiItem("2", "🌿", EmojiStyle.OUTLINE),
-        EmojiItem("3", "☕", EmojiStyle.OUTLINE),
-        EmojiItem("4", "✨", EmojiStyle.OUTLINE)
+        EmojiItem("1", "🎈", EmojiStyle.VECTOR),
+        EmojiItem("2", "🧁", EmojiStyle.VECTOR),
+        EmojiItem("3", "🌲", EmojiStyle.VECTOR),
+        EmojiItem("4", "🍦", EmojiStyle.VECTOR)
     ),
     val pattern: PatternType = PatternType.MOSAIC,
     val scale: Float = 1.0f,
     val viewportOffset: ViewportOffset = ViewportOffset(0f, 0f),
     val palette: ColorPalette = ColorPalette(
-        id = "sage-green",
-        name = "Sage Green",
-        bg = "#B4CAB8",
-        outline = "#76987F"
+        id = "mint-fresh",
+        name = "Mint",
+        bg = "#CEEFE6",
+        outline = "#3B7E72"
     ),
     val driftSpeed: Float = 0.25f,
     val driftAngleDeg: Float = 45f,
@@ -91,5 +91,6 @@ data class WallpaperConfig(
     val renderPowerSaveEnabled: Boolean = true,
     val lockscreenLowFpsEnabled: Boolean = true,
     val amoledPureBlackEnabled: Boolean = false,
-    val uiScale: Float = 1.00f // 0.70f .. 1.15f
+    val uiScale: Float = 1.00f, // 0.70f .. 1.15f
+    val language: String = "" // "" = auto-detect system locale; EN/ZH-S/ZH-T/ES/JA/KO/FR
 )

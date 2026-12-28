@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { WallpaperConfig, PatternType, ColorPalette, ActiveTab } from './types';
 import { COLOR_PALETTES, EMOJI_CATEGORIES } from './constants/presets';
 import { WallpaperCanvas } from './components/WallpaperCanvas';
@@ -10,7 +10,9 @@ import { PatternsTab } from './components/PatternsTab';
 import { ColorsTab } from './components/ColorsTab';
 import { RandomizeButton } from './components/RandomizeButton';
 import { DownloadModal } from './components/DownloadModal';
+import { AppsPortalModal } from './components/AppsPortalModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { detectInitialLang, getStrings, LangCode, saveLang } from './i18n';
 import { ChevronDown, ChevronUp, Eye } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -27,27 +29,72 @@ const PATTERNS: PatternType[] = [
   'concave',
 ];
 
+const DEFAULT_MINT_PALETTE = COLOR_PALETTES.find((p) => p.id === 'mint-fresh') || COLOR_PALETTES[0];
+
 export default function App() {
-  // Default Wallpaper Configuration initialized to Pixel signature Sage Green Mosaic
+  // Unified Default Wallpaper Configuration: Balloon, Cupcake, Evergreen Tree, Ice Cream (half-line vector) on Mint Fresh Mosaic
   const [config, setConfig] = useState<WallpaperConfig>({
     emojis: [
-      { id: '1', char: '🦊', style: 'outline' },
-      { id: '2', char: '🌿', style: 'outline' },
-      { id: '3', char: '☕', style: 'outline' },
-      { id: '4', char: '✨', style: 'outline' },
+      { id: '1', char: '🎈', style: 'vector' },
+      { id: '2', char: '🧁', style: 'vector' },
+      { id: '3', char: '🌲', style: 'vector' },
+      { id: '4', char: '🍦', style: 'vector' },
     ],
     pattern: 'mosaic',
     density: 1.0, // continuous scale from 0.5 to 3.0 (default 1.0)
-    palette: COLOR_PALETTES[0], // Sage Green (#B4CAB8 & #76987F)
+    palette: DEFAULT_MINT_PALETTE, // Mint (#CEEFE6 & #3B7E72)
     viewportOffset: { x: 0, y: 0 },
     scale: 1.0,
   });
+
+  const [lang, setLang] = useState<LangCode>(() => detectInitialLang());
+  const t = getStrings(lang);
+  const handleLangChange = useCallback((next: LangCode) => {
+    setLang(next);
+    saveLang(next);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('emoji');
   const [isSheetExpanded, setIsSheetExpanded] = useState<boolean>(true);
   const [isCleanView, setIsCleanView] = useState<boolean>(false);
   const [showLockOverlay, setShowLockOverlay] = useState<boolean>(false);
   const [isDownloadOpen, setIsDownloadOpen] = useState<boolean>(false);
+  const [isAppsOpen, setIsAppsOpen] = useState<boolean>(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExportConfig = useCallback(() => {
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [config]);
+
+  const handleImportFile = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (parsed && Array.isArray(parsed.emojis)) {
+          setConfig((prev) => ({
+            ...prev,
+            ...parsed,
+            emojis: parsed.emojis.slice(0, 14),
+          }));
+        } else {
+          alert(t.configInvalid);
+        }
+      } catch {
+        alert(t.configInvalid);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }, [t.configInvalid]);
 
   // Randomize all wallpaper dimensions
   const handleRandomize = useCallback(() => {
@@ -165,7 +212,20 @@ export default function App() {
               onToggleLockOverlay={() => setShowLockOverlay(!showLockOverlay)}
               onToggleFullscreen={() => setIsCleanView(true)}
               onOpenDownload={() => setIsDownloadOpen(true)}
+              onOpenApps={() => setIsAppsOpen(true)}
+              onExportConfig={handleExportConfig}
+              onImportConfig={() => importInputRef.current?.click()}
+              lang={lang}
+              onLangChange={handleLangChange}
+              t={t}
               accentColor={accentColor}
+            />
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={handleImportFile}
             />
           </motion.div>
         )}
@@ -189,6 +249,7 @@ export default function App() {
               onRandomize={handleRandomize}
               accentColor={accentColor}
               bgColor="#FFFFFF"
+              label={t.randomize}
             />
           </motion.div>
         )}
@@ -240,6 +301,7 @@ export default function App() {
                     emojis={config.emojis}
                     onChange={(newEmojis) => setConfig({ ...config, emojis: newEmojis })}
                     accentColor={accentColor}
+                    t={t}
                   />
                 )}
 
@@ -280,6 +342,11 @@ export default function App() {
                 }
               }}
               accentColor={accentColor}
+              labels={{
+                emoji: t.tabEmoji,
+                patterns: t.tabPatterns,
+                colors: t.tabColors,
+              }}
             />
           </motion.aside>
         )}
@@ -291,6 +358,13 @@ export default function App() {
         onClose={() => setIsDownloadOpen(false)}
         config={config}
         accentColor={accentColor}
+      />
+
+      {/* 8. Client Apps & 7-Language Tutorial Portal */}
+      <AppsPortalModal
+        isOpen={isAppsOpen}
+        onClose={() => setIsAppsOpen(false)}
+        t={t}
       />
       </div>
     </ErrorBoundary>

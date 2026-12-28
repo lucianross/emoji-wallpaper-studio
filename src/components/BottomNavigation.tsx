@@ -7,6 +7,7 @@ interface BottomNavigationProps {
   activeTab: ActiveTab;
   onTabSelect: (tab: ActiveTab) => void;
   accentColor: string;
+  labels?: { emoji: string; patterns: string; colors: string };
 }
 
 interface TabDef {
@@ -19,21 +20,22 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   activeTab,
   onTabSelect,
   accentColor,
+  labels,
 }) => {
   const tabs: TabDef[] = [
     {
       id: 'emoji',
-      label: 'Emoji',
+      label: labels?.emoji || 'Emoji',
       icon: <Smile size={20} />,
     },
     {
       id: 'patterns',
-      label: 'Patterns',
+      label: labels?.patterns || 'Patterns',
       icon: <Grid3X3 size={20} />,
     },
     {
       id: 'colors',
-      label: 'Colors',
+      label: labels?.colors || 'Colors',
       icon: <Palette size={20} />,
     },
   ];

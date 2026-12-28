@@ -3,11 +3,13 @@ import { X, Plus, Trash2, Sparkles, Palette, Paintbrush } from 'lucide-react';
 import { EmojiItem, EmojiStyle } from '../types';
 import { EMOJI_CATEGORIES, PRESET_COMBINATIONS } from '../constants/presets';
 import { normalizeEmojiStyle } from '../services/emojiService';
+import { I18nStrings } from '../i18n';
 
 interface EmojiTabProps {
   emojis: EmojiItem[];
   onChange: (emojis: EmojiItem[]) => void;
   accentColor: string;
+  t?: I18nStrings;
 }
 
 /**
@@ -41,7 +43,7 @@ export function parseInputTokens(val: string): string[] {
   return result;
 }
 
-export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColor }) => {
+export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColor, t }) => {
   const [selectedCategory, setSelectedCategory] = useState(0);
   const [inputVal, setInputVal] = useState('');
   const maxEmojis = 14;
@@ -151,7 +153,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center space-x-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              Selected Elements
+              {t?.selectedElements ?? 'Selected Elements'}
             </span>
             <span
               className="text-xs font-bold px-2 py-0.5 rounded-full text-white"
@@ -167,7 +169,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
               className="text-xs text-zinc-500 hover:text-red-500 flex items-center space-x-1 cursor-pointer transition-colors"
             >
               <Trash2 size={12} />
-              <span>Reset</span>
+              <span>{t?.reset ?? 'Reset'}</span>
             </button>
           )}
         </div>
@@ -175,7 +177,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
         {/* Global Batch Style Switcher (Three-Style Segmented Selector) */}
         <div className="flex items-center justify-between mb-3 p-1 rounded-xl bg-zinc-100/90 dark:bg-zinc-800/80 border border-black/5 dark:border-white/5">
           <div className="text-[11px] font-medium text-zinc-500 pl-2 pr-1 shrink-0">
-            全选风格:
+            {t?.batchStyle ?? 'Batch style'}:
           </div>
           <div className="grid grid-cols-3 gap-1 flex-1">
             <button
@@ -189,7 +191,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
               title="全部设为线条化风格 (双色调线框)"
             >
               <Paintbrush size={12} />
-              <span>线条化</span>
+              <span>{t?.styleOutline ?? 'Outline'}</span>
             </button>
 
             <button
@@ -203,7 +205,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
               title="全部设为半线条矢量插画 (OpenMoji 矢量彩绘)"
             >
               <Palette size={12} />
-              <span>半线条</span>
+              <span>{t?.styleVector ?? 'Half-line'}</span>
             </button>
 
             <button
@@ -217,7 +219,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
               title="全部设为原生系统原图 (保持真实 3D/全彩表情)"
             >
               <Sparkles size={12} />
-              <span>原图</span>
+              <span>{t?.styleNative ?? 'Original'}</span>
             </button>
           </div>
         </div>
@@ -290,7 +292,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
 
           {emojis.length < maxEmojis && (
             <span className="text-xs text-zinc-400 italic pl-1">
-              Add up to {maxEmojis - emojis.length} more
+              {(t?.addMore ?? 'Add up to {n} more').replace('{n}', String(maxEmojis - emojis.length))}
             </span>
           )}
         </div>
@@ -309,7 +311,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
           type="text"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
-          placeholder="输入中文词组或表情（如 吃火锅、奶茶、🐯 🌿）..."
+          placeholder={t?.inputPlaceholder ?? 'Type emoji or short text...'}
           maxLength={60}
           className="flex-1 px-4 py-2.5 rounded-xl bg-white/70 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-400 shadow-xs placeholder:text-zinc-400"
         />
@@ -328,7 +330,7 @@ export const EmojiTab: React.FC<EmojiTabProps> = ({ emojis, onChange, accentColo
       <div>
         <div className="flex items-center space-x-1.5 mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
           <Sparkles size={13} />
-          <span>Style Combos</span>
+          <span>{t?.styleCombos ?? 'Style Combos'}</span>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar">
           {PRESET_COMBINATIONS.map((preset) => (

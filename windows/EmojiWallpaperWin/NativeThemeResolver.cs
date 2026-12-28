@@ -62,13 +62,13 @@ public sealed record WinConfig(
             }
             if (emojis.Count == 0)
             {
-                emojis.Add(new WinEmojiItem("1", "🦊", "outline"));
-                emojis.Add(new WinEmojiItem("2", "🌿", "outline"));
-                emojis.Add(new WinEmojiItem("3", "☕", "outline"));
-                emojis.Add(new WinEmojiItem("4", "✨", "outline"));
+                emojis.Add(new WinEmojiItem("1", "🎈", "vector"));
+                emojis.Add(new WinEmojiItem("2", "🧁", "vector"));
+                emojis.Add(new WinEmojiItem("3", "🌲", "vector"));
+                emojis.Add(new WinEmojiItem("4", "🍦", "vector"));
             }
 
-            var pal = new WinPalette("sage-green", "Sage Green", "#B4CAB8", "#76987F");
+            var pal = new WinPalette("mint-fresh", "Mint", "#CEEFE6", "#3B7E72");
             if (root.TryGetProperty("palette", out var palEl) && palEl.ValueKind == JsonValueKind.Object)
             {
                 pal = new WinPalette(
@@ -108,9 +108,9 @@ public sealed record WinConfig(
         catch
         {
             return new WinConfig(
-                new List<WinEmojiItem> { new("1", "🦊", "outline"), new("2", "🌿", "outline"), new("3", "☕", "outline"), new("4", "✨", "outline") },
+                new List<WinEmojiItem> { new("1", "🎈", "vector"), new("2", "🧁", "vector"), new("3", "🌲", "vector"), new("4", "🍦", "vector") },
                 "mosaic", 1.0f, 0f, 0f,
-                new WinPalette("sage-green", "Sage Green", "#B4CAB8", "#76987F"),
+                new WinPalette("mint-fresh", "Mint", "#CEEFE6", "#3B7E72"),
                 0.25f, 45f, "fixed_angle", "auto", 0.75f, 24, true, true, true, 20
             );
         }

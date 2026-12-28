@@ -6,12 +6,14 @@ interface RandomizeButtonProps {
   onRandomize: () => void;
   accentColor?: string;
   bgColor?: string;
+  label?: string;
 }
 
 export const RandomizeButton: React.FC<RandomizeButtonProps> = ({
   onRandomize,
   accentColor = '#1F2937',
   bgColor = '#FFFFFF',
+  label = 'Randomize',
 }) => {
   const [isRolling, setIsRolling] = useState(false);
 
@@ -41,7 +43,7 @@ export const RandomizeButton: React.FC<RandomizeButtonProps> = ({
       >
         <Dices size={18} className="transition-transform group-hover:rotate-12" />
       </motion.div>
-      <span className="font-medium text-sm whitespace-nowrap">Randomize</span>
+      <span className="font-medium text-sm whitespace-nowrap">{label}</span>
     </motion.button>
   );
 };

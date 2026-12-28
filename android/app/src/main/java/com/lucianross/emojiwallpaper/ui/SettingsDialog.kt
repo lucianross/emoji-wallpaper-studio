@@ -1,5 +1,6 @@
 package com.lucianross.emojiwallpaper.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lucianross.emojiwallpaper.model.ThemeMode
 import com.lucianross.emojiwallpaper.model.WallpaperConfig
+import com.lucianross.emojiwallpaper.i18n.AppI18n
 import com.lucianross.emojiwallpaper.render.ThemeColorResolver
 import kotlin.math.roundToInt
 
@@ -291,6 +293,67 @@ fun SettingsDialog(
                             checked = config.amoledPureBlackEnabled,
                             onCheckedChange = { onUpdateConfig(config.copy(amoledPureBlackEnabled = it)) }
                         )
+                    }
+                }
+
+                HorizontalDivider()
+
+                // 3.5 Language Selector (7 languages) & Built-in Tutorial
+                val i18n = AppI18n.get(config.language)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = i18n.languageLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        AppI18n.SUPPORTED.forEach { (code, shortLabel) ->
+                            val selected = i18n.code == code
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { onUpdateConfig(config.copy(language = code)) }
+                            ) {
+                                Text(
+                                    text = shortLabel,
+                                    fontSize = 10.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 6.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = i18n.tutorialTitle,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            i18n.tutorialBullets.forEach { line ->
+                                Text(
+                                    text = "• $line",
+                                    fontSize = 10.5.sp,
+                                    lineHeight = 14.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
 

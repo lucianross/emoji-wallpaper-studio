@@ -322,14 +322,14 @@ public class TrayAppContext : ApplicationContext
         string defJson = """
         {
           "emojis": [
-            {"id":"1","char":"🦊","style":"outline"},
-            {"id":"2","char":"🌿","style":"outline"},
-            {"id":"3","char":"☕","style":"outline"},
-            {"id":"4","char":"✨","style":"outline"}
+            {"id":"1","char":"🎈","style":"vector"},
+            {"id":"2","char":"🧁","style":"vector"},
+            {"id":"3","char":"🌲","style":"vector"},
+            {"id":"4","char":"🍦","style":"vector"}
           ],
           "pattern": "mosaic",
           "density": 1.0,
-          "palette": {"id":"sage-green","name":"Sage Green","bg":"#B4CAB8","outline":"#76987F"},
+          "palette": {"id":"mint-fresh","name":"Mint","bg":"#CEEFE6","outline":"#3B7E72"},
           "viewportOffset": {"x":0,"y":0},
           "scale": 1.0,
           "driftSpeed": 0.25,
