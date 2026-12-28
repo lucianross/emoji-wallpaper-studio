@@ -304,7 +304,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                 }`}
               >
                 {tab.icon}
-                <span>{tab.label}</span>
+                <span>{dl[tab.id]}</span>
               </button>
             );
           })}
@@ -315,7 +315,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
           <div className="flex items-center justify-between text-xs font-medium text-zinc-500 px-0.5">
             <span>{dl.ratio} ({categoryPresets.length})</span>
             <span className="text-zinc-400 text-[11px] truncate max-w-[240px]">
-              {currentPreset.description}
+              {lang === 'ZH-S' || lang === 'ZH-T' ? currentPreset.description : `${currentPreset.label} · ${resolvedExport.width} × ${resolvedExport.height}`}
             </span>
           </div>
 
@@ -496,7 +496,9 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
           <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1">
             <span className="flex items-center space-x-1">
               <Maximize2 size={11} />
-              <span>{resolvedExport.label}</span>
+              <span>
+                {resolvedExport.width} × {resolvedExport.height} px ({currentPreset.label} · {orientation === 'portrait' ? dl.portrait : dl.landscape} · {resolutionTier.toUpperCase()})
+              </span>
             </span>
             <span>{dl.lossless}</span>
           </div>
