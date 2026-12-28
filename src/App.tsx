@@ -360,6 +360,7 @@ export default function App() {
         onClose={() => setIsDownloadOpen(false)}
         config={config}
         accentColor={accentColor}
+        lang={lang}
       />
 
       {/* 8. Client Apps & 7-Language Tutorial Portal */}

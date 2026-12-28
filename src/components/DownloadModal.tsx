@@ -29,12 +29,71 @@ import { WallpaperCanvas } from './WallpaperCanvas';
 import { renderWallpaper } from '../services/canvasRenderer';
 import { precacheEmojis } from '../services/emojiService';
 
+import { LangCode } from '../i18n';
+
 interface DownloadModalProps {
   isOpen: boolean;
   onClose: () => void;
   config: WallpaperConfig;
   accentColor: string;
+  lang?: LangCode;
 }
+
+const DL_UI: Record<LangCode, {
+  title: string; subtitle: string; phone: string; desktop: string; tablet: string; square: string;
+  ratio: string; orientation: string; portrait: string; landscape: string; resolution: string;
+  reset: string; generating: string; done: string; downloadPng: string; lossless: string;
+}> = {
+  EN: {
+    title: 'Export Wallpaper', subtitle: 'Multi-device ratios with 1080P / 2K / 4K PNG export',
+    phone: 'Phone', desktop: 'Desktop', tablet: 'Tablet', square: 'Square',
+    ratio: 'Aspect Ratio', orientation: 'Orientation', portrait: 'Portrait', landscape: 'Landscape',
+    resolution: 'Resolution', reset: 'Reset', generating: 'Rendering high-res PNG...',
+    done: 'Downloaded!', downloadPng: 'Download PNG', lossless: 'Lossless PNG',
+  },
+  'ZH-S': {
+    title: '导出壁纸', subtitle: '支持多设备比例、横竖屏与 1080P / 2K / 4K 高清导出',
+    phone: '手机', desktop: '电脑', tablet: '平板', square: '方图',
+    ratio: '比例选择', orientation: '屏幕方向', portrait: '竖屏', landscape: '横屏',
+    resolution: '分辨率画质', reset: '重置', generating: '正在生成高清图片...',
+    done: '已成功下载！', downloadPng: '下载高清 PNG', lossless: '无损 PNG',
+  },
+  'ZH-T': {
+    title: '匯出桌布', subtitle: '支援多裝置比例、橫直向與 1080P / 2K / 4K 高畫質匯出',
+    phone: '手機', desktop: '電腦', tablet: '平板', square: '方圖',
+    ratio: '比例選擇', orientation: '螢幕方向', portrait: '直向', landscape: '橫向',
+    resolution: '解析度畫質', reset: '重置', generating: '正在產生高畫質圖片...',
+    done: '已成功下載！', downloadPng: '下載高畫質 PNG', lossless: '無損 PNG',
+  },
+  ES: {
+    title: 'Exportar fondo', subtitle: 'Múltiples formatos con exportación PNG 1080P / 2K / 4K',
+    phone: 'Móvil', desktop: 'Escritorio', tablet: 'Tablet', square: 'Cuadrado',
+    ratio: 'Proporción', orientation: 'Orientación', portrait: 'Vertical', landscape: 'Horizontal',
+    resolution: 'Resolución', reset: 'Restablecer', generating: 'Generando PNG...',
+    done: '¡Descargado!', downloadPng: 'Descargar PNG', lossless: 'PNG sin pérdida',
+  },
+  JA: {
+    title: '壁紙を書き出し', subtitle: '各デバイスの比率・1080P / 2K / 4K PNG に対応',
+    phone: 'スマホ', desktop: 'PC', tablet: 'タブレット', square: '正方形',
+    ratio: '比率', orientation: '向き', portrait: '縦向き', landscape: '横向き',
+    resolution: '解像度', reset: 'リセット', generating: '高解像度 PNG を生成中...',
+    done: '保存しました！', downloadPng: 'PNG をダウンロード', lossless: '可逆 PNG',
+  },
+  KO: {
+    title: '배경화면 내보내기', subtitle: '다양한 기기 비율 및 1080P / 2K / 4K PNG 지원',
+    phone: '모바일', desktop: '데스크톱', tablet: '태블릿', square: '정사각형',
+    ratio: '화면 비율', orientation: '방향', portrait: '세로', landscape: '가로',
+    resolution: '해상도', reset: '초기화', generating: '고해상도 PNG 생성 중...',
+    done: '다운로드 완료!', downloadPng: 'PNG 다운로드', lossless: '무손실 PNG',
+  },
+  FR: {
+    title: 'Exporter le fond', subtitle: 'Multi-formats avec export PNG 1080P / 2K / 4K',
+    phone: 'Téléphone', desktop: 'Bureau', tablet: 'Tablette', square: 'Carré',
+    ratio: 'Format', orientation: 'Orientation', portrait: 'Portrait', landscape: 'Paysage',
+    resolution: 'Résolution', reset: 'Réinitialiser', generating: 'Génération PNG...',
+    done: 'Téléchargé !', downloadPng: 'Télécharger PNG', lossless: 'PNG sans perte',
+  },
+};
 
 const CATEGORY_TABS: { id: DeviceCategory; label: string; icon: React.ReactNode }[] = [
   { id: 'phone', label: '手机', icon: <Smartphone size={14} /> },
@@ -48,7 +107,9 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
   onClose,
   config,
   accentColor,
+  lang = 'EN',
 }) => {
+  const dl = DL_UI[lang] || DL_UI.EN;
   // Category & Selected Preset
   const [activeCategory, setActiveCategory] = useState<DeviceCategory>('phone');
   const [selectedPresetId, setSelectedPresetId] = useState<string>('19.5:9');
@@ -213,10 +274,10 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
           <div>
             <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center space-x-2">
               <Sparkles size={18} style={{ color: accentColor }} />
-              <span>壁纸裁切与多比例导出</span>
+              <span>{dl.title}</span>
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">
-              支持各设备多比例、横竖屏切换与 1080P/1.5K/2K/4K 高清光栅化导出
+              {dl.subtitle}
             </p>
           </div>
           <button
@@ -252,7 +313,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
         {/* 2. Aspect Ratio Selector within Category */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-medium text-zinc-500 px-0.5">
-            <span>比例选择 ({categoryPresets.length} 款)</span>
+            <span>{dl.ratio} ({categoryPresets.length})</span>
             <span className="text-zinc-400 text-[11px] truncate max-w-[240px]">
               {currentPreset.description}
             </span>
@@ -286,7 +347,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
           {/* Orientation Toggle */}
           <div className="space-y-1">
-            <span className="text-[11px] font-medium text-zinc-500">屏幕方向 (Orientation)</span>
+            <span className="text-[11px] font-medium text-zinc-500">{dl.orientation}</span>
             <div className="flex space-x-1.5 p-1 bg-zinc-100 dark:bg-zinc-800/60 rounded-xl">
               <button
                 type="button"
@@ -298,7 +359,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                 }`}
               >
                 <Smartphone size={13} />
-                <span>竖屏 (Portrait)</span>
+                <span>{dl.portrait}</span>
               </button>
               <button
                 type="button"
@@ -310,7 +371,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
                 }`}
               >
                 <Monitor size={13} />
-                <span>横屏 (Landscape)</span>
+                <span>{dl.landscape}</span>
               </button>
             </div>
           </div>
@@ -318,7 +379,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
           {/* Resolution Tier Toggle */}
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500">
-              <span>分辨率画质 (Resolution)</span>
+              <span>{dl.resolution}</span>
               <span className="font-mono text-[10px] text-zinc-400">
                 {resolvedExport.width} × {resolvedExport.height}
               </span>
@@ -392,7 +453,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
             <button
               onClick={handleResetFrame}
               type="button"
-              title="重置居中"
+              title={dl.reset}
               className="absolute bottom-2 right-2 z-20 p-1 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white/90 transition-colors cursor-pointer"
             >
               <RotateCcw size={12} />
@@ -417,17 +478,17 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
             {isExporting ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                <span>正在以物理分辨率高精光栅化生成...</span>
+                <span>{dl.generating}</span>
               </>
             ) : downloadSuccess ? (
               <>
                 <Check size={18} />
-                <span>已成功下载高清壁纸！</span>
+                <span>{dl.done}</span>
               </>
             ) : (
               <>
                 <Download size={18} />
-                <span>确认下载高清 PNG ({resolvedExport.width} × {resolvedExport.height})</span>
+                <span>{dl.downloadPng} ({resolvedExport.width} × {resolvedExport.height})</span>
               </>
             )}
           </button>
@@ -437,7 +498,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
               <Maximize2 size={11} />
               <span>{resolvedExport.label}</span>
             </span>
-            <span>无损 PNG · 所见即所得</span>
+            <span>{dl.lossless}</span>
           </div>
         </div>
       </div>
